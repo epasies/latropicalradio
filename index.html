@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>LA TROPICAL Radio - Tropical vibes with an electronic twist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="La Tropical, la radio que no está mal. Radio online con tropical vibes con un toque electrónico.">
+
+<!-- Iconos y aplicación -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="mask-icon" href="safari-pinned-tab.svg" color="#5bbad5">
+<meta name="msapplication-TileColor" content="#da532c">
+<meta name="theme-color" content="#c4c2bd">
+
+<!-- Vista previa al compartir (redes, WhatsApp...) -->
+<meta property="og:title" content="LA TROPICAL - La radio que no está mal">
+<meta property="og:description" content="Tropical vibes with an electronic twist.">
+<meta property="og:image" content="https://latropicalradio.com/latropical_thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:url" content="https://latropicalradio.com/">
+<meta property="og:type" content="website">
+
+<!-- Estilos -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/tropical-player.css">
+<link rel="stylesheet" href="assets/css/main.css">
+<noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
+<style>
+  /* La imagen de fondo la elige el script de abajo según la hora */
+  #bg:after { background-image: var(--bg-image); }
+  /* Sin fundido a negro mientras carga */
+  body.is-preload #bg:before { background-color: transparent; }
+  /* Ancho compacto: líneas amarillas y texto inferior */
+  #header { width: min(550px, 100%); }
+  #header .content { width: 100%; }
+  #header .content.player { border-style: hidden; }
+  #header .content.player .inner { padding-left: 0; padding-right: 0; }
+  /* ---------- Maquetación: el botón play siempre en el centro de la ventana ----------
+     Franja superior: logo. Centro: el vinilo, con su centro a media altura de la ventana.
+     Abajo: el pie, pegado al borde inferior. Nada se solapa y no sale barra de desplazamiento:
+     --S (diámetro del vinilo) se reduce si la ventana es baja; el logo va en proporción. */
+  :root {
+    --vh: 1vh;
+    --pad: 12px;                                            /* margen arriba y abajo de la página */
+    --S: min(295px, 78vw,
+             (50 * var(--vh) - 38px) * 0.9,                 /* mitad de arriba: logo + vinilo */
+             (50 * var(--vh) - 113px) * 1.479);             /* mitad de abajo: vinilo + canción + pie */
+    --logo-w: min(360px, 45vw, var(--S) * 1.22);
+  }
+  @supports (height: 1svh) { :root { --vh: 1svh; } }        /* móviles: altura con las barras del navegador visibles */
+
+  #wrapper { min-height: calc(100 * var(--vh)); padding-top: var(--pad); padding-bottom: var(--pad); justify-content: flex-start; }
+  #header { flex: 1; padding: 0; }                         /* main.css añade 24 px arriba y abajo en móvil */
+  #header > * { margin-top: 0; }
+  #header .logo-img { display: block; width: var(--logo-w); max-width: none; height: auto; margin: 0 auto 8px; }
+  #header .content.player { flex: 1; display: flex; flex-direction: column; }
+  #header .content.player .inner { flex: 1; display: flex; flex-direction: column; max-height: none; padding-top: 0; padding-bottom: 0; }
+  #header .content.player .tp {
+    --tp-size: var(--S);
+    /* centro del vinilo = centro de la ventana: se resta lo que hay encima (margen + logo + sus líneas) */
+    margin-top: max(12px, 50 * var(--vh) - var(--S) / 2 - var(--pad) - var(--logo-w) / 2 - 10px);
+  }
+  #header .content.player .inner > p { margin-top: auto; padding-top: 12px; margin-bottom: 12px; margin-bottom: 0.5lh; }   /* media línea sobre el borde */
+  #header .content.player p a { color: #fff8dd; border-bottom-color: rgba(255, 248, 221, 0.5); }
+  #header .content.player p a { transition: color 0.2s ease, border-bottom-color 0.2s ease; }
+  #header .content.player p a:hover { color: #ffce00; border-bottom-color: transparent; }   /* amarillo al pasar el ratón, como los botones */
+  #header .content.player p br { display: inline; }   /* main.css lo oculta por debajo de 980 px: siempre dos líneas */
+  /* Sin cursor parpadeante (navegación con cursor, F7) ni selección de texto en logo y pie; los enlaces siguen funcionando */
+  #header { -webkit-user-select: none; user-select: none; caret-color: transparent; }
+</style>
+</head>
+<body class="is-preload">
+
+<div id="wrapper">
+  <header id="header">
+    <div class="content">
+      <img class="logo-img" src="img/latropical_logo.png" alt="La Tropical Radio">
+    </div>
+    <div class="content player">
+      <div class="inner">
+        <div id="player"></div>
+        <p>
+          La Tropical, la radio que no está mal.<br>
+          Follow us on IG: <a href="https://www.instagram.com/latropicalradio/" target="_blank" rel="noopener">/latropicalradio</a>
+        </p>
+      </div>
+    </div>
+  </header>
+</div>
+
+<div id="bg"></div>
+
+<script src="js/backgrounds.js"></script>
+<script>
+  // Animación de entrada al cargar la página
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () { document.body.classList.remove('is-preload'); }, 100);
+  });
+</script>
+
+<script src="js/tropical-player.js"></script>
+<script>
+  TropicalPlayer(document.getElementById('player'), {
+    url: 'https://s28.myradiostream.com/27372'
+  });
+</script>
+
+</body>
+</html>
