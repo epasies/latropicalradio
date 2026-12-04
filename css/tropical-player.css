@@ -70,7 +70,7 @@
 }
 
 .tp-label-default {
-  background-image: url('../img/vinilo/galleta-default.webp');
+  background-image: url('../img/vinilo/galleta-A.webp');
   transition: opacity var(--tp-cover-fade) ease;
 }
 
@@ -96,6 +96,7 @@
 
 .tp-cover.is-visible { opacity: 1; }
 .tp-cover { filter: brightness(var(--tp-cover-brightness)); }
+.tp-cover.is-label { filter: none; }   /* las galletas de La Tropical, sin oscurecer */
 
 /* Reflejos: no giran */
 .tp-reflection { opacity: var(--tp-reflection-opacity); }
@@ -264,7 +265,7 @@
   flex: none;
   width: max(24px, var(--tp-size) * 0.115);
   height: max(24px, var(--tp-size) * 0.115);
-  background: url('../img/vinilo/galleta-default.webp') center / cover;
+  background: url('../img/vinilo/galleta-A.webp') center / cover;
   border-radius: 50%;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
