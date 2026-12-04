@@ -407,11 +407,27 @@
     function loadHistory() {
       jsonp(o.url + '/played?sid=' + o.sid + '&type=json').then(function (list) {
         historyList.innerHTML = '';
-        // el primero es la que suena ahora en el servidor; si el oyente aún no las ha oído, también se saltan
+        // El servidor apunta una entrada cada vez que recibe un título: si un jingle suena por encima
+        // de una canción, la canción vuelve a apuntarse al terminar el jingle. Se agrupan las entradas
+        // seguidas de la misma canción (sin contar los jingles) y se muestra la hora en que empezó.
+        var groups = [];
+        (list || []).forEach(function (item, idx) {
+          if (o.isStation(splitSong(item.title))) return;           // sin las cuñas de la radio
+          var key = String(item.title || '').trim().toLowerCase();
+          var last = groups[groups.length - 1];
+          if (last && last.key === key) {                           // misma canción que la anterior
+            last.item = item;                                       // la lista va de más nueva a más antigua
+            last.first = Math.min(last.first, idx);
+          } else {
+            groups.push({ key: key, item: item, first: idx });
+          }
+        });
+        // la primera entrada es la que suena ahora en el servidor; si el oyente aún no las ha oído,
+        // también se saltan. Una canción que incluya alguna de esas entradas no ha terminado: fuera.
         var skip = 1 + pending.length;
-        var items = (list || []).slice(skip).filter(function (item) {
-          return !o.isStation(splitSong(item.title));               // sin las cuñas de la radio
-        }).slice(0, o.historySize);
+        var items = groups.filter(function (g) { return g.first >= skip; })
+          .map(function (g) { return g.item; })
+          .slice(0, o.historySize);
         if (!items.length) {
           historyList.appendChild(el('li', 'tp-history-empty')).textContent = 'No songs yet';
           return;
