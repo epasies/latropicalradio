@@ -39,7 +39,7 @@
     // Si no se puede conectar con el servidor de la radio
     maintenanceLabel: 'img/vinilo/galleta-maintenance.webp',
     maintenanceArtist: 'CONNECTION LOST!',
-    maintenanceTitle: '(disculpen las molestias)',
+    maintenanceTitle: '(Disculpen las molestias)',
     maintenanceAfter: 2,           // fallos seguidos antes de mostrarlo (evita avisos por un corte puntual)
     // Cuñas de la radio (artista "LATROPICAL" / "La Tropical" o título con "Jingle"):
     // no salen en Last Played Songs ni se muestra su texto; gira la galleta de La Tropical
