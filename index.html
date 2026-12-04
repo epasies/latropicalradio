@@ -51,7 +51,7 @@
     --S: min(295px, 78vw,
              (50 * var(--vh) - 38px) * 0.9,                 /* mitad de arriba: logo + vinilo */
              (50 * var(--vh) - 113px) * 1.479);             /* mitad de abajo: vinilo + canción + pie */
-    --logo-w: min(360px, 45vw, var(--S) * 1.22);
+    --logo-w: min(360px, var(--S) * 1.22, 100vw - 40px);   /* siempre 1,22 veces el vinilo, como en Full HD */
   }
   @supports (height: 1svh) { :root { --vh: 1svh; } }        /* móviles: altura con las barras del navegador visibles */
 
