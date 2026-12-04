@@ -34,6 +34,13 @@
     historySize: 5,
     defaultArtist: 'La Tropical',
     defaultTitle: 'Tropical vibes with an electronic twist',
+    // Galletas de La Tropical para canciones sin carátula: van rotando A → B → C → D → A…
+    labels: ['img/vinilo/galleta-A.webp', 'img/vinilo/galleta-B.webp', 'img/vinilo/galleta-C.webp', 'img/vinilo/galleta-D.webp'],
+    // Si no se puede conectar con el servidor de la radio
+    maintenanceLabel: 'img/vinilo/galleta-maintenance.webp',
+    maintenanceArtist: 'SERVER UNDER MAINTENANCE!',
+    maintenanceTitle: '(Disculpen las molestias)',
+    maintenanceAfter: 2,           // fallos seguidos antes de mostrarlo (evita avisos por un corte puntual)
     // Cuñas de la radio (artista "LATROPICAL" / "La Tropical" o título con "Jingle"):
     // no salen en Last Played Songs ni se muestra su texto; gira la galleta de La Tropical
     isStation: function (song) {
@@ -462,7 +469,7 @@
       }, 400);
     }
 
-    function showCover(src) {
+    function showCover(src, isLabel) {
       if (!src) {                            // sin carátula: se ve la galleta de la radio
         covers.forEach(function (c) { c.classList.remove('is-visible'); });
         root.classList.remove('has-cover');
@@ -471,6 +478,7 @@
       }
       var next = activeCover === 0 ? 1 : 0;
       covers[next].style.backgroundImage = 'url("' + src + '")';
+      covers[next].classList.toggle('is-label', !!isLabel);   // las galletas no se oscurecen
       covers[next].classList.add('is-visible');
       root.classList.add('has-cover');           // la galleta de La Tropical se oculta
       if (activeCover >= 0) covers[activeCover].classList.remove('is-visible');
@@ -506,6 +514,17 @@
       return Math.min(Math.max(delay, 0), 60);
     }
 
+    var labelTurn = 0;
+    function labelFor(change) {
+      if (change.maintenance) return o.maintenanceLabel;
+      if (o.isStation(change.song)) return o.labels[0];   // cuñas: siempre la amarilla
+      var src = o.labels[labelTurn % o.labels.length];
+      labelTurn++;
+      return src;
+    }
+    // las galletas se descargan de antemano para que el cambio sea inmediato
+    o.labels.concat(o.maintenanceLabel).forEach(function (src) { preload(src).catch(function () {}); });
+
     function applySong(change) {
       var i = pending.indexOf(change);
       if (i >= 0) pending.splice(i, 1);
@@ -514,7 +533,8 @@
       showSong(change.song);
       change.cover.then(function (src) {
         if (change.stale || shown !== change) return;     // ya ha llegado otra canción
-        showCover(src);
+        if (src) showCover(src);
+        else showCover(labelFor(change), true);           // sin carátula: galleta de La Tropical
         updateMediaSession(change.song, src);
       });
       if (root.classList.contains('is-history-open')) loadHistory();
@@ -527,9 +547,29 @@
       });
     }
 
+    var failures = 0;
+    var MAINTENANCE = '\u0000maintenance';
+
+    function serverDown() {
+      failures++;
+      if (current === MAINTENANCE) return;
+      if (failures < o.maintenanceAfter && current !== null) return;   // un corte puntual no cuenta
+      current = MAINTENANCE;
+      pending.forEach(function (c) { c.stale = true; clearTimeout(c.timer); });
+      pending.length = 0;
+      applySong({
+        maintenance: true,
+        song: { artist: o.maintenanceArtist, title: o.maintenanceTitle },
+        cover: Promise.resolve(null)
+      });
+    }
+
     function poll() {
       jsonp(o.url + '/stats?sid=' + o.sid + '&json=1').then(function (data) {
-        if (!data || data.songtitle === current) return;
+        // sin respuesta válida, sin emisión o sin título: el servidor no está operativo
+        if (!data || data.streamstatus === 0 || !String(data.songtitle || '').trim()) { serverDown(); return; }
+        failures = 0;
+        if (data.songtitle === current) return;
         current = data.songtitle;
         var song = splitSong(current);
         var lookup = o.isStation(song) ? Promise.resolve(null) : findCover(song.artist, song.title);
@@ -544,7 +584,7 @@
         var delay = audioDelay();
         if (delay > 0) change.timer = setTimeout(function () { applySong(change); }, delay * 1000);
         else applySong(change);
-      }).catch(function () { /* el servidor no responde: se reintenta en el siguiente ciclo */ });
+      }).catch(serverDown);              // el servidor no responde
     }
 
     var pollTimer = null;
