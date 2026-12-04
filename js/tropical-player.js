@@ -432,7 +432,7 @@
           historyList.appendChild(el('li', 'tp-history-empty')).textContent = 'No songs yet';
           return;
         }
-        items.forEach(function (item, i) {
+        var lookups = items.map(function (item, i) {
           var song = splitSong(item.title);
           var li = el('li');
           var thumb = li.appendChild(el('span', 'tp-thumb'));
@@ -442,14 +442,16 @@
           li.appendChild(el('span', 'tp-h-time')).textContent = playedTime(item, i);
           historyList.appendChild(li);
           marquee([hArtist, hTitle], [song.artist, song.title]);
-          findCover(song.artist, song.title).then(function (src) {
+          return findCover(song.artist, song.title).then(function (src) {
             if (src) {
               thumb.style.backgroundImage = 'url("' + src.replace('600x600', '100x100') + '")';
               thumb.classList.add('has-cover');
             }
+            return { key: songKey(item.title), thumb: thumb, cover: src };
           });
         });
         fitHistory();
+        Promise.all(lookups).then(labelHistory);
       }).catch(function () {
         historyList.innerHTML = '';
         historyList.appendChild(el('li', 'tp-history-empty')).textContent = 'History not available';
@@ -531,6 +533,23 @@
     }
 
     var labelTurn = 0;
+    var usedLabels = {};                     // canción → galleta que se le mostró en el disco
+    function songKey(title) { return String(title || '').trim().toLowerCase(); }
+
+    // Miniaturas del historial sin carátula: la galleta que tuvo en el disco; si sonó antes de
+    // abrir la web, se sigue la rotación hacia atrás (… B, C, D, A → canción actual).
+    function labelHistory(rows) {
+      var n = o.labels.length;
+      var prev = 0;                          // el disco empieza la rotación por la A al abrir la web
+      rows.forEach(function (r) {
+        if (r.cover) return;
+        var idx = o.labels.indexOf(usedLabels[r.key]);
+        if (idx < 0) idx = (prev - 1 + n) % n;
+        prev = idx;
+        r.thumb.style.backgroundImage = 'url("' + o.labels[idx] + '")';
+      });
+    }
+
     function labelFor(change) {
       if (change.maintenance) return o.maintenanceLabel;
       if (o.isStation(change.song)) return o.labels[0];   // cuñas: siempre la amarilla
@@ -550,7 +569,11 @@
       change.cover.then(function (src) {
         if (change.stale || shown !== change) return;     // ya ha llegado otra canción
         if (src) showCover(src);
-        else showCover(labelFor(change), true);           // sin carátula: galleta de La Tropical
+        else {                                             // sin carátula: galleta de La Tropical
+          var label = labelFor(change);
+          if (change.key && !change.maintenance && !o.isStation(change.song)) usedLabels[change.key] = label;
+          showCover(label, true);
+        }
         updateMediaSession(change.song, src);
       });
       if (root.classList.contains('is-history-open')) loadHistory();
@@ -590,6 +613,7 @@
         var song = splitSong(current);
         var lookup = o.isStation(song) ? Promise.resolve(null) : findCover(song.artist, song.title);
         var change = {
+          key: songKey(current),
           song: song,
           // la carátula se busca y precarga ya, para que esté lista al cambiar
           cover: lookup.then(function (src) {
