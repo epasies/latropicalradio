@@ -37,7 +37,8 @@
   /* Sin fundido a negro mientras carga */
   body.is-preload #bg:before { background-color: transparent; }
   /* Ancho compacto: líneas amarillas y texto inferior */
-  #header { width: min(550px, 100%); }
+  #header { width: min(550 * var(--u), 100%); }
+  #header .content { border-top-width: var(--u); border-bottom-width: var(--u); }
   #header .content { width: 100%; }
   #header .content.player { border-style: hidden; }
   #header .content.player .inner { padding-left: 0; padding-right: 0; }
@@ -45,28 +46,34 @@
      Franja superior: logo. Centro: el vinilo, con su centro a media altura de la ventana.
      Abajo: el pie, pegado al borde inferior. Nada se solapa y no sale barra de desplazamiento:
      --S (diámetro del vinilo) se reduce si la ventana es baja; el logo va en proporción. */
+  /* --u: un "píxel de diseño". Vale 1px hasta Full HD y crece en pantallas grandes (2K, 4K...),
+     en proporción a la ventana (referencia: 1920 × 960, la ventana del navegador en Full HD), hasta 2px.
+     Así en 4K todo (salvo el fondo) sale el doble de grande y se ve igual que en Full HD. */
   :root {
     --vh: 1vh;
-    --pad: 12px;                                            /* margen arriba y abajo de la página */
-    --S: min(295px, 78vw,
-             (50 * var(--vh) - 38px) * 0.9,                 /* mitad de arriba: logo + vinilo */
-             (50 * var(--vh) - 113px) * 1.479);             /* mitad de abajo: vinilo + canción + pie */
-    --logo-w: min(360px, var(--S) * 1.22, 100vw - 40px);   /* siempre 1,22 veces el vinilo, como en Full HD */
+    --u: clamp(1px, min(100vw / 1920, 100vh / 960), 2px);
+    --pad: calc(12 * var(--u));                             /* margen arriba y abajo de la página */
+    --S: min(295 * var(--u), 78vw,
+             (50 * var(--vh) - 38 * var(--u)) * 0.9,        /* mitad de arriba: logo + vinilo */
+             (50 * var(--vh) - 113 * var(--u)) * 1.479);    /* mitad de abajo: vinilo + canción + pie */
+    --logo-w: min(360 * var(--u), var(--S) * 1.22, 100vw - 40px);   /* siempre 1,22 veces el vinilo, como en Full HD */
   }
+  /* Texto del pie (main.css usa rem): 16pt en Full HD, crece con --u */
+  @media screen and (min-width: 1681px) { html { font-size: calc(21.3333 * var(--u)); } }
   @supports (height: 1svh) { :root { --vh: 1svh; } }        /* móviles: altura con las barras del navegador visibles */
 
   #wrapper { min-height: calc(100 * var(--vh)); padding-top: var(--pad); padding-bottom: var(--pad); justify-content: flex-start; }
   #header { flex: 1; padding: 0; }                         /* main.css añade 24 px arriba y abajo en móvil */
   #header > * { margin-top: 0; }
-  #header .logo-img { display: block; width: var(--logo-w); max-width: none; height: auto; margin: 0 auto 8px; }
+  #header .logo-img { display: block; width: var(--logo-w); max-width: none; height: auto; margin: 0 auto calc(8 * var(--u)); }
   #header .content.player { flex: 1; display: flex; flex-direction: column; }
   #header .content.player .inner { flex: 1; display: flex; flex-direction: column; max-height: none; padding-top: 0; padding-bottom: 0; }
   #header .content.player .tp {
     --tp-size: var(--S);
     /* centro del vinilo = centro de la ventana: se resta lo que hay encima (margen + logo + sus líneas) */
-    margin-top: max(12px, 50 * var(--vh) - var(--S) / 2 - var(--pad) - var(--logo-w) / 2 - 10px);
+    margin-top: max(12 * var(--u), 50 * var(--vh) - var(--S) / 2 - var(--pad) - var(--logo-w) / 2 - 10 * var(--u));
   }
-  #header .content.player .inner > p { margin-top: auto; padding-top: 12px; margin-bottom: 12px; margin-bottom: 0.5lh; }   /* media línea sobre el borde */
+  #header .content.player .inner > p { margin-top: auto; padding-top: calc(12 * var(--u)); margin-bottom: calc(12 * var(--u)); margin-bottom: 0.5lh; }   /* media línea sobre el borde */
   #header .content.player p a { color: #fff8dd; border-bottom-color: rgba(255, 248, 221, 0.5); }
   #header .content.player p a { transition: color 0.2s ease, border-bottom-color 0.2s ease; }
   #header .content.player p a:hover { color: #ffce00; border-bottom-color: transparent; }   /* amarillo al pasar el ratón, como los botones */
