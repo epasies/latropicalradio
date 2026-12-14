@@ -4,7 +4,7 @@
    ========================================================== */
 
 .tp {
-  --tp-size: min(295px, 78vw);         /* diámetro del vinilo (en pantallas bajas lo reduce index.html) */
+  --tp-size: min(295 * var(--u, 1px), 78vw);         /* diámetro del vinilo (en pantallas bajas lo reduce index.html) */
   --tp-yellow: #ffce00;                /* artista, detalles */
   --tp-light: #fff8dd;                 /* blanco roto: botones y canción */
   --tp-font: 'Roboto Condensed', Arial, sans-serif;
@@ -15,7 +15,7 @@
   --tp-mq-gap: 20ch;                   /* espacio entre el final del texto y su repetición */
 
   width: var(--tp-size);
-  margin: 32px auto 0;
+  margin: calc(32 * var(--u, 1px)) auto 0;
   font-family: var(--tp-font);
   text-align: center;
   -webkit-tap-highlight-color: transparent;
@@ -129,7 +129,7 @@
   .tp-btn:hover { color: var(--tp-yellow) !important; }
 }
 .tp-btn:active { transform: translate(-50%, -50%) scale(0.95); }
-.tp-btn:focus-visible { outline: 2px solid var(--tp-yellow); outline-offset: 4px; border-radius: 50%; }
+.tp-btn:focus-visible { outline: calc(2 * var(--u, 1px)) solid var(--tp-yellow); outline-offset: calc(4 * var(--u, 1px)); border-radius: 50%; }
 
 .tp-btn svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 
@@ -149,10 +149,10 @@
   --v: 0.75;
   position: absolute;
   top: 50%;
-  left: calc(100% + 4px);
-  width: 28px;
-  height: 104px;
-  transform: translate(-6px, -50%);
+  left: calc(100% + 4 * var(--u, 1px));
+  width: calc(28 * var(--u, 1px));
+  height: calc(104 * var(--u, 1px));
+  transform: translate(calc(-6 * var(--u, 1px)), -50%);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
@@ -170,14 +170,14 @@
 
 .tp-vol-track {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: calc(8 * var(--u, 1px));
+  bottom: calc(8 * var(--u, 1px));
   left: 50%;
-  width: 3px;
-  margin-left: -1.5px;
-  border-radius: 3px;
+  width: calc(3 * var(--u, 1px));
+  margin-left: calc(-1.5 * var(--u, 1px));
+  border-radius: calc(3 * var(--u, 1px));
   background: rgba(255, 248, 221, 0.25);
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 calc(6 * var(--u, 1px)) rgba(0, 0, 0, 0.35);
 }
 
 .tp-vol-fill {
@@ -186,7 +186,7 @@
   right: 0;
   bottom: 0;
   height: calc(var(--v) * 100%);
-  border-radius: 3px;
+  border-radius: calc(3 * var(--u, 1px));
   background: var(--tp-yellow);
 }
 
@@ -194,12 +194,12 @@
   position: absolute;
   left: 50%;
   bottom: calc(var(--v) * 100%);
-  width: 12px;
-  height: 12px;
+  width: calc(12 * var(--u, 1px));
+  height: calc(12 * var(--u, 1px));
   border-radius: 50%;
   background: var(--tp-light);
   transform: translate(-50%, 50%);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 var(--u, 1px) calc(4 * var(--u, 1px)) rgba(0, 0, 0, 0.5);
   transition: box-shadow 0.2s ease, transform 0.15s ease;
 }
 
@@ -207,7 +207,7 @@
 .tp-vol:focus-visible .tp-vol-knob,
 .tp-vol.is-dragging .tp-vol-knob {
   transform: translate(-50%, 50%) scale(1.15);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(255, 206, 0, 0.3);
+  box-shadow: 0 var(--u, 1px) calc(4 * var(--u, 1px)) rgba(0, 0, 0, 0.5), 0 0 0 calc(4 * var(--u, 1px)) rgba(255, 206, 0, 0.3);
 }
 
 /* ---------- Historial (sustituye al vinilo mientras está abierto) ---------- */
@@ -216,8 +216,8 @@
   position: absolute;
   top: 0;
   bottom: 9%;
-  left: -24px;
-  right: -24px;
+  left: calc(-24 * var(--u, 1px));
+  right: calc(-24 * var(--u, 1px));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -227,7 +227,7 @@
   transition: opacity 0.35s ease, visibility 0.35s;
   z-index: 2;
   text-align: left;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 var(--u, 1px) calc(3 * var(--u, 1px)) rgba(0, 0, 0, 0.6);
 }
 
 .tp.is-history-open .tp-turntable { opacity: 0; transform: scale(0.9); }
@@ -240,7 +240,7 @@
   flex: none;
   margin: 0 0 calc(var(--tp-size) * 0.034);
   padding-bottom: calc(var(--tp-size) * 0.02);
-  border-bottom: 1px solid var(--tp-yellow);
+  border-bottom: var(--u, 1px) solid var(--tp-yellow);
   color: var(--tp-yellow);
   font-size: max(14px, var(--tp-size) * 0.068);
   line-height: 1.2;
@@ -287,12 +287,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tp-history-empty { justify-content: center; color: var(--tp-light); font-size: 14px; }
+.tp-history-empty { justify-content: center; color: var(--tp-light); font-size: calc(14 * var(--u, 1px)); }
 
 /* ---------- Artista / canción ---------- */
 
 .tp-info {
-  margin: 14px -24px 0;                /* mismo ancho que el panel Last Played Songs */
+  margin: calc(14 * var(--u, 1px)) calc(-24 * var(--u, 1px)) 0;                /* mismo ancho que el panel Last Played Songs */
   font-weight: 700;
   font-size: var(--tp-text-size);
   line-height: 1.18;
