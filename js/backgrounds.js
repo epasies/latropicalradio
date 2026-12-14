@@ -104,9 +104,16 @@
   var coords = listenerCoords();
   var portrait = window.matchMedia('(orientation: portrait)');
 
+  // Pantallas grandes (2K, 4K): versión de 4320 × 2430 px. El fondo se pinta ampliado un 12,5 %
+  // (main.css, #bg:after), así que en una pantalla 4K se ve sin reescalar.
+  function bigScreen() {
+    var px = Math.max(window.innerWidth, screen.width || 0) * (window.devicePixelRatio || 1);
+    return px > 2500;
+  }
+
   function update() {
     var phase = phaseFor(new Date(), coords);
-    var file = 'backgrounds/bg-' + phase + (portrait.matches ? '_v' : '') + '.webp';
+    var file = 'backgrounds/bg-' + phase + (portrait.matches ? '_v' : (bigScreen() ? '_4k' : '')) + '.webp';
     bg.style.setProperty('--bg-image', "url('" + file + "')");
     bg.setAttribute('data-phase', phase);
   }
